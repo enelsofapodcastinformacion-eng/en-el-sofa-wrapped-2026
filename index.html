@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>en el sofá wrapped</title>
+<meta name="claude:search" content="Página de resumen anual de un podcast con fondo crema, el logo En el sofá Podcast y estrellas rojas y azules. Dos botones, Pedro (azul) y Danydiva (rojo), abren con una animación de expansión tres estrellas: álbumes, canciones y pelis del año; al pulsar una, un zoom lleva a su sección, como el carrusel de 10 álbumes. Estilo retro tipo Wrapped de fin de año.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Pinyon+Script&display=swap">
+<style>
+  :root {
+    --crema: #ecdec5;
+    --crema-claro: #f6ecd8;
+    --rojo: #6c130b;
+    --rojo-osc: #4a0c06;
+    --azul: #4687a6;
+    --azul-osc: #2b5c74;
+    --negra: "Archivo Black", "Arial Black", Impact, sans-serif;
+    --script: "Pinyon Script", "Snell Roundhand", cursive;
+    color-scheme: light;
+  }
+  html, body { height: 100%; margin: 0; background: var(--crema); }
+  body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: env(safe-area-inset-top, 0px) 16px calc(90px + env(safe-area-inset-bottom, 0px));
+    box-sizing: border-box;
+    overflow: hidden;
+    color: var(--rojo);
+    font-family: var(--negra);
+  }
+  .logo { width: min(86vw, 640px); height: auto; display: block; position: relative; z-index: 1; }
+  .wrapped {
+    margin: 0;
+    font-family: var(--negra);
+    font-weight: normal;
+    font-size: clamp(1.4rem, 5vw, 2.4rem);
+    letter-spacing: 0.02em;
+    color: var(--azul);
+    position: relative; z-index: 1;
+  }
+  .wrapped span { color: var(--rojo); }
+
+  .estrella { position: absolute; width: var(--s); height: var(--s); pointer-events: none; }
+  .estrella svg { width: 100%; height: 100%; display: block; }
+  .estrella.r { color: var(--rojo); }
+  .estrella.a { color: var(--azul); }
+  @keyframes flota { 50% { transform: translateY(-8px) rotate(var(--g, 8deg)); } }
+  .estrella { animation: flota 5s ease-in-out infinite; animation-delay: var(--d, 0s); }
+
+  nav {
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 16px 16px calc(20px + env(safe-area-inset-bottom, 0px));
+    z-index: 2;
+  }
+  nav a {
+    color: var(--crema-claro);
+    padding: 12px 26px;
+    min-height: 44px;
+    box-sizing: border-box;
+    border-radius: 99px;
+    font-family: var(--negra);
+    font-size: 1.05rem;
+    text-decoration: none;
+    box-shadow: 0 3px 0 rgba(0,0,0,0.25);
+  }
+  nav a[data-abrir="pedro"] { background: var(--azul); }
+  nav a[data-abrir="danydiva"] { background: var(--rojo); }
+  nav a:focus-visible, button:focus-visible { outline: 3px solid var(--crema-claro); outline-offset: 3px; }
+
+  .panel {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    background: var(--fondo);
+    color: var(--crema-claro);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    padding: calc(70px + env(safe-area-inset-top, 0px)) 12px calc(24px + env(safe-area-inset-bottom, 0px));
+    box-sizing: border-box;
+    overflow: hidden;
+    clip-path: circle(0px at var(--x, 50%) var(--y, 100%));
+    visibility: hidden;
+    transition: clip-path 0.8s cubic-bezier(.7, 0, .2, 1), visibility 0s 0.8s;
+  }
+  .panel.rojo { --fondo: var(--rojo); --tarjeta: var(--rojo-osc); --acento: var(--azul); }
+  .panel.azul { --fondo: var(--azul); --tarjeta: var(--azul-osc); --acento: var(--rojo); }
+  .panel.open {
+    clip-path: circle(150vmax at var(--x, 50%) var(--y, 100%));
+    visibility: visible;
+    transition: clip-path 0.8s cubic-bezier(.7, 0, .2, 1), visibility 0s;
+  }
+  .panel .fondo-estrella { position: absolute; width: 70vmin; height: 70vmin; right: -18vmin; bottom: -18vmin; color: var(--crema-claro); opacity: 0.08; pointer-events: none; }
+  .panel h2 {
+    margin: 0;
+    font-family: var(--negra);
+    font-weight: normal;
+    font-size: clamp(2.2rem, 9vw, 4.4rem);
+    line-height: 1;
+    display: flex; align-items: center; gap: 0.25em;
+    opacity: 0;
+    transform: scale(0.8);
+    transition: opacity 0.5s, transform 0.5s;
+  }
+  .panel h2 svg { width: 0.6em; height: 0.6em; color: var(--acento); flex: none; }
+  .panel .carrusel { opacity: 0; transition: opacity 0.5s; }
+  .panel.open h2 { opacity: 1; transform: scale(1); transition-delay: 0.4s; }
+  .panel.open .carrusel { opacity: 1; transition-delay: 0.5s; }
+
+  .menu { flex: 1; width: 100%; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
+  .estrellas { display: grid; grid-template-columns: repeat(2, auto); justify-content: center; align-items: center; column-gap: clamp(8px, 6vw, 70px); row-gap: 0; opacity: 0; transition: opacity 0.5s; }
+  .panel.open .estrellas { opacity: 1; transition-delay: 0.55s; }
+  .boton-estrella {
+    --t: min(46vw, 33vh, 270px);
+    width: var(--t); height: var(--t);
+    position: relative; padding: 0; border: 0; background: none; cursor: pointer;
+    color: var(--crema-claro);
+    animation: flota 5s ease-in-out infinite; animation-delay: var(--d, 0s);
+    transition: scale 0.25s;
+  }
+  .estrellas .boton-estrella:nth-child(3) { grid-column: 1 / -1; justify-self: center; margin-top: calc(var(--t) * -0.12); }
+  .boton-estrella:hover { scale: 1.06; }
+  .boton-estrella svg { position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 4px 0 rgba(0,0,0,0.2)); }
+  .boton-estrella span {
+    position: absolute; left: 27%; right: 27%; top: 52%;
+    transform: translateY(-50%);
+    color: var(--fondo); font-family: var(--negra);
+    font-size: calc(var(--t) * 0.085); line-height: 1.05; text-align: center;
+  }
+  .siguientes { display: flex; justify-content: center; gap: clamp(16px, 8vw, 48px); opacity: 0; visibility: hidden; transform: translateY(10px); transition: opacity 0.4s, transform 0.4s, visibility 0s 0.4s; }
+  .seccion.final .siguientes { opacity: 1; visibility: inherit; transform: none; transition: opacity 0.4s, transform 0.4s, visibility 0s; }
+  .siguientes .boton-estrella { --t: clamp(108px, 28vw, 140px); }
+  .siguientes .boton-estrella span { left: 21%; right: 21%; font-size: calc(var(--t) * 0.1); }
+  .zoom { position: absolute; left: 0; top: 0; color: var(--crema-claro); pointer-events: none; visibility: hidden; z-index: 3; }
+  .seccion {
+    position: absolute; inset: 0; z-index: 2;
+    background: var(--fondo);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px;
+    padding: calc(76px + env(safe-area-inset-top, 0px)) 12px calc(24px + env(safe-area-inset-bottom, 0px));
+    box-sizing: border-box;
+    visibility: hidden;
+  }
+  .seccion h3 { margin: 0; font-family: var(--negra); font-weight: normal; font-size: clamp(1.6rem, 6.5vw, 3rem); line-height: 1; display: flex; align-items: center; gap: 0.3em; text-align: center; }
+  .seccion h3 svg { width: 0.6em; height: 0.6em; color: var(--acento); flex: none; }
+  .seccion .carrusel { opacity: 1; }
+  .proximamente { font-family: var(--script); font-size: clamp(2.4rem, 10vw, 4rem); flex: 1; display: flex; align-items: center; }
+  .volver {
+    position: absolute; top: calc(16px + env(safe-area-inset-top, 0px)); left: 16px;
+    background: none; border: 2px solid var(--crema-claro); color: var(--crema-claro);
+    padding: 8px 18px; min-height: 44px; border-radius: 99px;
+    font-family: var(--negra); font-size: 0.95rem; cursor: pointer;
+  }
+
+  .cerrar {
+    z-index: 4;
+    position: absolute;
+    top: calc(16px + env(safe-area-inset-top, 0px));
+    right: 16px;
+    background: var(--crema-claro);
+    border: 0;
+    color: var(--fondo);
+    padding: 10px 20px;
+    min-height: 44px;
+    border-radius: 99px;
+    font-family: var(--negra);
+    font-size: 0.95rem;
+    cursor: pointer;
+  }
+
+  .carrusel {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    max-width: 640px;
+    flex: 1;
+    min-height: 0;
+    max-height: 520px;
+    position: relative;
+  }
+  .flecha {
+    flex: none;
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    border: 0;
+    background: var(--crema-claro);
+    color: var(--fondo);
+    font-size: 1.3rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .flecha:disabled { opacity: 0.3; cursor: default; }
+  .ventana { flex: 1; min-width: 0; height: 100%; overflow: hidden; border-radius: 18px; border: 3px solid var(--crema-claro); box-sizing: border-box; }
+  .pista {
+    display: flex;
+    height: 100%;
+    transition: transform 0.45s cubic-bezier(.5, 0, .2, 1);
+  }
+  .tarjeta {
+    flex: none;
+    width: 100%;
+    height: 100%;
+    box-sizing: border-box;
+    background: var(--tarjeta);
+    color: var(--crema-claro);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 22px 16px;
+    font-family: var(--negra);
+    text-align: center;
+    position: relative; overflow: hidden; isolation: isolate;
+  }
+  .tarjeta::before { content: ""; position: absolute; inset: -40px; background: var(--bg) center / cover no-repeat; filter: blur(16px) brightness(0.55) saturate(0.8); z-index: -2; }
+  .tarjeta::after { content: ""; position: absolute; inset: 0; background: var(--tarjeta); opacity: 0.45; z-index: -1; }
+  .tarjeta .num { font-size: clamp(3rem, 14vw, 5rem); line-height: 1; color: var(--crema); }
+  .tarjeta .num::before, .tarjeta .num::after { content: "★"; font-size: 0.35em; vertical-align: super; color: var(--acento); }
+  .tarjeta .num::before { margin-right: 0.1em; }
+  .tarjeta .num::after { margin-left: 0.1em; }
+  .tarjeta .num.esp { font-size: clamp(1.1rem, 4.6vw, 1.6rem); padding-top: 0.6em; }
+  .tarjeta .num.esp::before, .tarjeta .num.esp::after { font-size: 0.9em; vertical-align: baseline; margin: 0 0.25em; }
+  .tarjeta .info { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; }
+  .tarjeta .titulo { font-size: clamp(1.3rem, 5.5vw, 2.2rem); line-height: 1.1; text-transform: uppercase; overflow-wrap: anywhere; max-width: 100%; }
+  .tarjeta .artista { font-family: var(--script); font-size: clamp(1.8rem, 7vw, 2.4rem); line-height: 1; }
+  .tarjeta .min { font-size: 0.95rem; border: 2px solid var(--crema-claro); padding: 4px 14px; border-radius: 99px; }
+  .tarjeta .lead { font-size: 1rem; margin-top: 6px; }
+  .tarjeta .yt { background: var(--crema-claro); color: var(--tarjeta); text-decoration: none; padding: 11px 22px; border-radius: 99px; font-size: 0.95rem; }
+  .contador { font-family: var(--negra); letter-spacing: 0.06em; }
+
+  body.cur-rojo, body.cur-rojo * { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30' viewBox='0 0 100 100'%3E%3Cpath fill='%23ecdec5' stroke='%236c130b' stroke-width='9' stroke-linejoin='round' d='M50 6l12.9 29.3 31.8 3.2-23.9 21.3 6.9 31.3L50 74.9 22.3 91.1l6.9-31.3L5.3 38.5l31.8-3.2z'/%3E%3C/svg%3E") 15 15, auto; }
+  body.cur-azul, body.cur-azul * { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30' viewBox='0 0 100 100'%3E%3Cpath fill='%23ecdec5' stroke='%234687a6' stroke-width='9' stroke-linejoin='round' d='M50 6l12.9 29.3 31.8 3.2-23.9 21.3 6.9 31.3L50 74.9 22.3 91.1l6.9-31.3L5.3 38.5l31.8-3.2z'/%3E%3C/svg%3E") 15 15, auto; }
+  .panel.rojo, .panel.rojo * { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30' viewBox='0 0 100 100'%3E%3Cpath fill='%234687a6' stroke='%23f6ecd8' stroke-width='7' stroke-linejoin='round' d='M50 6l12.9 29.3 31.8 3.2-23.9 21.3 6.9 31.3L50 74.9 22.3 91.1l6.9-31.3L5.3 38.5l31.8-3.2z'/%3E%3C/svg%3E") 15 15, auto !important; }
+  .panel.azul, .panel.azul * { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30' viewBox='0 0 100 100'%3E%3Cpath fill='%236c130b' stroke='%23f6ecd8' stroke-width='7' stroke-linejoin='round' d='M50 6l12.9 29.3 31.8 3.2-23.9 21.3 6.9 31.3L50 74.9 22.3 91.1l6.9-31.3L5.3 38.5l31.8-3.2z'/%3E%3C/svg%3E") 15 15, auto !important; }
+  .seccion[data-sec="pelis"] .carrusel { justify-content: center; }
+  .seccion[data-sec="pelis"] .ventana { flex: 0 1 auto; aspect-ratio: 2 / 3; height: 100%; max-width: calc(100% - 104px); }
+  .tarjeta.peli { justify-content: flex-end; align-items: stretch; text-align: left; padding: 18px; background: var(--tarjeta) var(--bg, none) center / cover no-repeat; }
+  .tarjeta.peli::before { display: none; }
+  .tarjeta.peli::after { opacity: 1; background: linear-gradient(to top, rgba(0,0,0,0.88) 0%, rgba(0,0,0,0.55) 38%, rgba(0,0,0,0) 65%); }
+  .tarjeta.peli .num { position: absolute; top: 12px; left: 14px; font-size: clamp(2rem, 8vw, 2.8rem); text-shadow: 0 2px 8px rgba(0,0,0,0.5); }
+  .tarjeta.peli .num.esp { font-size: 1rem; padding-top: 0; }
+  .tarjeta.peli .info { flex: none; align-items: flex-start; gap: 6px; }
+  .tarjeta.peli .titulo { font-size: clamp(1.3rem, 5.5vw, 2rem); }
+  .tarjeta.peli .meta { font-size: 0.85rem; opacity: 0.85; }
+  .tarjeta.peli .nota { font-size: 1.05rem; letter-spacing: 0.12em; color: var(--crema); }
+  .tarjeta.peli .yt { margin-top: 6px; padding: 9px 18px; font-size: 0.9rem; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body class="cur-rojo">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="star" viewBox="0 0 100 100"><path fill="currentColor" d="M50 2l13.6 30.9 33.6 3.4-25.2 22.5 7.3 33L50 74.6 20.7 91.8l7.3-33L2.8 36.3l33.6-3.4z"/></symbol>
+  </svg>
+
+  <div class="estrella a" style="--s:clamp(48px,11vw,110px);top:7%;left:6%;--g:-10deg"><svg><use href="#star"/></svg></div>
+  <div class="estrella r" style="--s:clamp(60px,14vw,140px);top:5%;right:8%;--d:-1.5s"><svg><use href="#star"/></svg></div>
+  <div class="estrella a" style="--s:clamp(36px,8vw,80px);top:24%;right:4%;--d:-3s"><svg><use href="#star"/></svg></div>
+  <div class="estrella r" style="--s:clamp(40px,9vw,90px);bottom:22%;left:10%;--d:-2s;--g:-6deg"><svg><use href="#star"/></svg></div>
+  <div class="estrella a" style="--s:clamp(30px,6vw,60px);bottom:28%;left:24%;--d:-4s"><svg><use href="#star"/></svg></div>
+  <div class="estrella r" style="--s:clamp(34px,7vw,70px);bottom:20%;right:14%;--d:-1s"><svg><use href="#star"/></svg></div>
+
+  <h1 style="margin:0"><img class="logo" src="logo.png" alt="En el sofá Podcast"></h1>
+  <p class="wrapped">Wrapped <span>2026</span></p>
+
+  <nav>
+    <a href="#pedro" data-abrir="pedro">Pedro</a>
+    <a href="#danydiva" data-abrir="danydiva">Danydiva</a>
+  </nav>
+
+  <script>
+  {
+    var PORTADAS = [];
+    for (var k = 1; k <= 10; k++) PORTADAS.push('portadas/' + (k < 10 ? '0' + k : k) + '.jpg');
+    var DATOS = [
+      { t: 'THIS MUSIC MAY CONTAIN HOPE.', a: 'RAYE', m: 517, s: 'WHERE IS MY HUSBAND!', u: '1 h 13 min' },
+      { t: 'Music, Fashion, Film', a: 'Charli xcx', m: 444, s: 'Rock Music', u: '30 min' },
+      { t: 'NO ME ARREPIENTO DE SENTIR TANTO', a: 'KAROL G', m: 709, s: 'Matadora', u: '43 min' },
+      { t: 'LUX (Complete Works)', a: 'ROSALÍA', m: 322, s: 'Berghain', u: '1 h' },
+      { t: 'LA ORDEN', a: 'Metrika', m: 297, s: 'Demonias Muñecas', u: '43 min' },
+      { t: 'LA BRUJA, LA NIÑA Y EL DRAGÓN', a: 'Lola Indigo', m: 500, s: 'Estadios', u: '2 h 9 min', l: 'Actuación en el estadio', q: 'Lola Indigo La bruja, la niña y el dragón concierto estadio Metropolitano' },
+      { t: 'you seem pretty sad for a girl so in love', a: 'Olivia Rodrigo', m: 478, s: 'drop dead', u: '51 min' },
+      { t: 'Daughter from Hell (Deluxe)', a: 'Gracie Abrams', m: 475, s: 'Hit the Wall', u: '1 h 10 min' },
+      { t: 'Forever', a: 'María Escarmiento', m: 365, s: 'Una nueva canción', u: '33 min' },
+      { t: 'Petal', a: 'Ariana Grande', m: 270, s: 'hate that i made you love me', u: '36 min' }
+    ];
+    var PEDRO = [
+      { t: 'LA BRUJA, LA NIÑA Y EL DRAGÓN', a: 'Lola Indigo', s: 'Estadios', u: '2 h 9 min', l: 'Actuación en el estadio', q: 'Lola Indigo La bruja, la niña y el dragón concierto estadio Metropolitano', c: 'portadas/06.jpg' },
+      { t: 'ARIRANG', a: 'BTS', s: 'SWIM', u: '41 min', c: 'portadas/p1.jpg' },
+      { t: 'PERFECT STORM', a: 'TXT', s: 'Angel Bite', u: '16 min', c: 'portadas/p2.jpg' },
+      { t: 'THIS MUSIC MAY CONTAIN HOPE.', a: 'RAYE', s: 'WHERE IS MY HUSBAND!', u: '1 h 13 min', c: 'portadas/01.jpg' },
+      { t: 'Fallen Angel', a: 'JENNIE', s: 'FALLEN ANGEL', u: '17 min', c: 'portadas/p3.jpg' },
+      { t: 'More Than We Ever Imagined (Live in Mexico City)', a: 'Twenty One Pilots', s: 'Heathens', l: 'Directo en Ciudad de México', q: 'Twenty One Pilots More Than We Ever Imagined Live in Mexico City', u: '1 h 26 min', c: 'portadas/p4.jpg' },
+      { t: 'GREENGREEN_<wbr>playextended', a: 'CORTIS', s: 'REDRED', u: '20 min', c: 'portadas/p5.jpg' },
+      { t: 'Setsuna Hanabi', a: 'TXT', s: 'Setsuna Hanabi', u: '12 min', c: 'portadas/p6.jpg' },
+      { t: 'Forever', a: 'María Escarmiento', s: 'Una nueva canción', u: '33 min', c: 'portadas/09.jpg' },
+      { t: 'Music, Fashion, Film', a: 'Charli xcx', s: 'Rock Music', u: '30 min', c: 'portadas/02.jpg' },
+      { t: 'nunca fue un duelo, fue un cambio (deep night edition)', a: 'danydiva', e: true, c: 'portadas/d1.jpg', q: 'danydiva nunca fue un duelo, fue un cambio deep night edition' }
+    ];
+    var CANCIONES_DANY = [
+      { t: 'Rock Music', a: 'Charli xcx', c: 'portadas/02.jpg' },
+      { t: 'the cure', a: 'Olivia Rodrigo', c: 'portadas/c1.jpg' },
+      { t: 'SS26', a: 'Charli xcx', c: 'portadas/c2.jpg' },
+      { t: 'EL TASER DE MAMÁ (feat. PICHI)', a: 'Metrika & D.Basto', c: 'portadas/c3.jpg' },
+      { t: 'hate that i made you love me', a: 'Ariana Grande', c: 'portadas/10.jpg' },
+      { t: 'KATE MOSS', a: 'Ani Queen & The Humans', c: 'portadas/c4.jpg' },
+      { t: 'MATADORA', a: 'KAROL G', c: 'portadas/03.jpg' },
+      { t: 'Wink Wink', a: 'Charli xcx', c: 'portadas/02.jpg' },
+      { t: 'drop dead', a: 'Olivia Rodrigo', c: 'portadas/07.jpg' },
+      { t: 'mejores momentos', a: 'Belén Aguilera', c: 'portadas/c5.jpg' },
+      { t: 'Una grieta', a: 'Martta Sanz', e: true, c: 'portadas/c6.jpg' },
+      { t: 'Hundir este barco', a: 'Laia Santos', e: true, c: 'portadas/c7.jpg' },
+      { t: 'INTRO: La historia del Amor', a: 'The Little People', e: true, c: 'portadas/c8.jpg' }
+    ];
+    var CANCIONES_PEDRO = [
+      { t: 'FYA', a: 'BTS', c: 'portadas/p1.jpg' },
+      { t: 'REDRED', a: 'CORTIS', c: 'portadas/p5.jpg' },
+      { t: 'Setsuna Hanabi', a: 'TXT', c: 'portadas/p6.jpg' },
+      { t: 'Santería (Live)', a: 'Lola Indigo', c: 'portadas/06.jpg' },
+      { t: 'Click Clack Symphony (feat. Hans Zimmer)', a: 'RAYE', c: 'portadas/01.jpg' },
+      { t: 'Angel Bite', a: 'TXT', c: 'portadas/p2.jpg' },
+      { t: 'Nadie es para ti', a: 'Claudia Arenas', c: 'portadas/s2.jpg' },
+      { t: 'El bachatón de la L (feat. Lucho RK)', a: 'Lola Indigo', c: 'portadas/s1.jpg' },
+      { t: 'Una grieta', a: 'Martta Sanz', c: 'portadas/c6.jpg' },
+      { t: 'Hundir este barco', a: 'Laia Santos', c: 'portadas/c7.jpg' }
+    ];
+    var PELIS_DANY = [
+      { t: 'Wildwood', c: 'carteles/wildwood.jpg', y: 2026, n: 5, dir: 'Travis Knight' },
+      { t: 'The Moment', c: 'carteles/moment.jpg', n: 5, y: 2026, dir: 'Aidan Zamiri' },
+      { t: 'The Devil Wears Prada 2', c: 'carteles/prada2.jpg', n: 5, y: 2026, dir: 'David Frankel' },
+      { t: 'Hamnet', c: 'carteles/hamnet.jpg', n: 5, y: 2025, dir: 'Chloé Zhao' },
+      { t: 'Project Hail Mary', c: 'carteles/hailmary.jpg', n: 5, y: 2026, dir: 'Phil Lord y Christopher Miller' },
+      { t: 'La Bola Negra', c: 'carteles/bolanegra.jpg', n: 5, y: 2026, dir: 'Javier Calvo y Javier Ambrossi' },
+      { t: 'The Housemaid', c: 'carteles/housemaid.jpg', n: 5, y: 2025, dir: 'Paul Feig' },
+      { t: 'Michael', c: 'carteles/michael.jpg', n: 5, y: 2026, dir: 'Antoine Fuqua' },
+      { t: 'Rental Family', c: 'carteles/rental.jpg', n: 5, y: 2025, dir: 'Hikari' },
+      { t: 'The Goonies', c: 'carteles/goonies.jpg', n: 5, y: 1985, dir: 'Richard Donner' }
+    ];
+    var PELIS_PEDRO = [
+      { t: 'Resident Evil', c: 'carteles/resident.jpg', y: 2026, n: 5, dir: 'Zach Cregger' },
+      { t: 'La Bola Negra', c: 'carteles/bolanegra.jpg', y: 2026, n: 5, dir: 'Javier Calvo y Javier Ambrossi' },
+      { t: 'Backrooms', c: 'carteles/backrooms.jpg', y: 2026, n: 5, dir: 'Kane Parsons' },
+      { t: 'Michael', c: 'carteles/michael.jpg', y: 2026, n: 5, dir: 'Antoine Fuqua' },
+      { t: 'Wildwood', c: 'carteles/wildwood.jpg', y: 2026, n: 5, dir: 'Travis Knight' },
+      { t: 'Proyecto Hail Mary', c: 'carteles/hailmary.jpg', y: 2026, n: 5, dir: 'Phil Lord y Christopher Miller' },
+      { t: 'Hoppers', c: 'carteles/hoppers.jpg', y: 2026, n: 5, dir: 'Daniel Chong' },
+      { t: 'Leviticus', c: 'carteles/leviticus.jpg', y: 2026, n: 4.5, dir: 'Adrian Chiarella' },
+      { t: 'Los juegos del hambre: amanecer en la cosecha', c: 'carteles/hambre.jpg', y: 2026, n: 4.5, dir: 'Francis Lawrence' },
+      { t: 'Pioneras: solo querían jugar', c: 'carteles/pioneras.jpg', y: 2026, n: 5, dir: 'Marta Díaz de Lope Díaz' }
+    ];
+    var paneles = {};
+    var STAR = '<svg aria-hidden="true"><use href="#star"/></svg>';
+
+    function tarjetaHTML(tipo, d, i) {
+      if (tipo === 'pelis') {
+        var q = d.q || (d.t + ' ' + d.y + ' tráiler');
+        return '<div class="tarjeta peli"' + (d.c ? ' style="--bg:url(' + d.c + ')"' : '') + '>' +
+          (d.e ? '<span class="num esp">Mención especial</span>' : '<span class="num">' + i + '</span>') +
+          '<div class="info"><span class="titulo">' + d.t + '</span>' +
+          '<span class="meta">' + (d.dir ? d.dir + ' · ' : '') + d.y + '</span>' +
+          (d.n ? '<span class="nota" aria-label="' + String(d.n).replace('.', ',') + ' de 5">' + '★★★★★'.slice(0, Math.floor(d.n)) + (d.n % 1 ? '½' : '') + '</span>' : '') +
+          '<a class="yt" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=' + encodeURIComponent(q) + '">&#9654; Ver tráiler</a></div></div>';
+      }
+      var img = d.c !== undefined ? d.c : (tipo === 'albumes' ? PORTADAS[i - 1] : '');
+      var num = d.e ? '<span class="num esp">Mención especial</span>' : '<span class="num">' + i + '</span>';
+      var cuerpo = '<span class="titulo">' + d.t + '</span><span class="artista">' + d.a + '</span>';
+      var busqueda;
+      if (tipo === 'albumes') {
+        cuerpo += (d.u ? '<span class="min">' + d.u + '</span>' : '') + ((d.l || d.s) ? '<span class="lead">' + (d.l || 'Lead track: ' + d.s) + '</span>' : '');
+        busqueda = d.q || (d.a + ' ' + d.s + ' official video');
+      } else {
+        busqueda = d.q || (d.a + ' ' + d.t);
+      }
+      cuerpo += '<a class="yt" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=' + encodeURIComponent(busqueda) + '">&#9654; Ver en YouTube</a>';
+      return '<div class="tarjeta"' + (img ? ' style="--bg:url(' + img + ')"' : '') + '>' + num + '<div class="info">' + cuerpo + '</div></div>';
+    }
+
+    function montarCarrusel(sec) {
+      var pista = sec.querySelector('.pista');
+      var prev = sec.querySelector('.prev');
+      var next = sec.querySelector('.next');
+      var cont = sec.querySelector('.contador');
+      var total = pista.children.length;
+      var actual = 0;
+      function ir(n) {
+        actual = Math.max(0, Math.min(total - 1, n));
+        pista.style.transform = 'translateX(' + (-actual * 100) + '%)';
+        prev.disabled = actual === 0;
+        next.disabled = actual === total - 1;
+        cont.textContent = (actual + 1) + ' / ' + total;
+        sec.classList.toggle('final', actual === total - 1);
+      }
+      prev.addEventListener('click', function () { ir(actual - 1); });
+      next.addEventListener('click', function () { ir(actual + 1); });
+      var x0 = null;
+      pista.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+      pista.addEventListener('touchend', function (e) {
+        if (x0 === null) return;
+        var dx = e.changedTouches[0].clientX - x0;
+        if (Math.abs(dx) > 40) ir(actual + (dx < 0 ? 1 : -1));
+        x0 = null;
+      });
+      ir(0);
+      return { ir: ir, actual: function () { return actual; } };
+    }
+
+    function crearPanel(id, nombre, color, contenido) {
+      var p = document.createElement('div');
+      p.className = 'panel ' + color;
+      p.setAttribute('aria-hidden', 'true');
+
+      var SECCIONES = [
+        { k: 'albumes', n: 'Álbumes del año', d: '0s' },
+        { k: 'canciones', n: 'Canciones del año', d: '-1.7s' },
+        { k: 'pelis', n: 'Pelis del año', d: '-3.4s' }
+      ];
+      p.innerHTML =
+        '<svg class="fondo-estrella" aria-hidden="true"><use href="#star"/></svg>' +
+        '<button class="cerrar" type="button">Cerrar</button>' +
+        '<div class="menu">' +
+          '<h2>' + STAR + nombre + STAR + '</h2>' +
+          '<div class="estrellas">' + SECCIONES.map(function (x) {
+            return '<button class="boton-estrella" type="button" data-sec="' + x.k + '" style="--d:' + x.d + '"><svg aria-hidden="true"><use href="#star"/></svg><span>' + x.n + '</span></button>';
+          }).join('') + '</div>' +
+        '</div>' +
+        SECCIONES.map(function (x) {
+          var lista = contenido[x.k];
+          var otras = SECCIONES.filter(function (o) { return o.k !== x.k; }).map(function (o, n) {
+            return '<button class="boton-estrella" type="button" data-sec="' + o.k + '" style="--d:' + (n ? '-2.5s' : '0s') + '"><svg aria-hidden="true"><use href="#star"/></svg><span>' + o.n + '</span></button>';
+          }).join('');
+          return '<div class="seccion' + (lista ? '' : ' final') + '" data-sec="' + x.k + '" aria-hidden="true">' +
+            '<button class="volver" type="button">&#8592; Volver</button>' +
+            '<h3>' + STAR + x.n + STAR + '</h3>' +
+            (lista
+              ? '<div class="carrusel">' +
+                  '<button class="flecha prev" type="button" aria-label="Anterior">&#8592;</button>' +
+                  '<div class="ventana"><div class="pista">' + lista.map(function (d, j) { return tarjetaHTML(x.k, d, j + 1); }).join('') + '</div></div>' +
+                  '<button class="flecha next" type="button" aria-label="Siguiente">&#8594;</button>' +
+                '</div>' +
+                '<div class="contador"></div>'
+              : '<div class="proximamente">Próximamente</div>') +
+            '<div class="siguientes">' + otras + '</div>' +
+          '</div>';
+        }).join('') +
+        '<svg class="zoom" aria-hidden="true"><use href="#star"/></svg>';
+      document.body.appendChild(p);
+
+      var carr = {};
+      p.querySelectorAll('.seccion').forEach(function (sec) {
+        if (sec.querySelector('.carrusel')) carr[sec.getAttribute('data-sec')] = montarCarrusel(sec);
+      });
+      var menu = p.querySelector('.menu');
+      var zoom = p.querySelector('.zoom');
+      var abierta = null, origen = null, ocupado = false;
+
+      var REDUCIR = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      function anima(el, frames, ms, easing) {
+        return el.animate(frames, { duration: REDUCIR ? 0 : ms, easing: easing || 'ease', fill: 'forwards' }).finished;
+      }
+      function medir(boton) {
+        var pr = p.getBoundingClientRect();
+        var r = boton.querySelector('svg').getBoundingClientRect();
+        var cx = r.left - pr.left + r.width / 2, cy = r.top - pr.top + r.height / 2;
+        var lejos = Math.max(Math.hypot(cx, cy), Math.hypot(pr.width - cx, cy), Math.hypot(cx, pr.height - cy), Math.hypot(pr.width - cx, pr.height - cy));
+        return { x: r.left - pr.left, y: r.top - pr.top, w: r.width, cx: cx, cy: cy, s: lejos / (r.width * 0.17) };
+      }
+
+      function entrar(boton) {
+        if (ocupado) return;
+        ocupado = true;
+        var m = medir(boton);
+        var k = boton.getAttribute('data-sec');
+        var desde = abierta;
+        if (origen) origen.style.visibility = '';
+        origen = p.querySelector('.estrellas .boton-estrella[data-sec="' + k + '"]');
+        abierta = p.querySelector('.seccion[data-sec="' + k + '"]');
+        zoom.style.left = m.x + 'px'; zoom.style.top = m.y + 'px';
+        zoom.style.width = m.w + 'px'; zoom.style.height = m.w + 'px';
+        zoom.style.visibility = 'visible';
+        boton.style.visibility = 'hidden';
+        origen.style.visibility = 'hidden';
+        var capa = desde || menu;
+        capa.style.transformOrigin = m.cx + 'px ' + m.cy + 'px';
+        anima(capa, [{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(5)', opacity: 0 }], 700, 'cubic-bezier(.6,0,.3,1)');
+        anima(zoom, [{ transform: 'scale(1) rotate(0deg)' }, { transform: 'scale(' + m.s + ') rotate(40deg)' }], 750, 'cubic-bezier(.6,0,.3,1)').then(function () {
+          if (desde) {
+            desde.getAnimations().forEach(function (a) { a.cancel(); });
+            desde.style.visibility = 'hidden';
+            desde.style.transformOrigin = '';
+            desde.setAttribute('aria-hidden', 'true');
+            boton.style.visibility = '';
+          }
+          abierta.style.visibility = 'visible';
+          abierta.setAttribute('aria-hidden', 'false');
+          return anima(abierta, [{ opacity: 0, transform: 'scale(1.08)' }, { opacity: 1, transform: 'scale(1)' }], 450, 'ease-out');
+        }).then(function () {
+          zoom.style.visibility = 'hidden';
+          ocupado = false;
+          var v = abierta.querySelector('.volver'); if (v) v.focus({ preventScroll: true });
+        });
+      }
+
+      function salir(inmediato) {
+        if (!abierta || (ocupado && !inmediato)) return;
+        var sec = abierta, boton = origen;
+        abierta = null;
+        if (inmediato) {
+          sec.getAnimations().forEach(function (a) { a.cancel(); });
+          menu.getAnimations().forEach(function (a) { a.cancel(); });
+          zoom.getAnimations().forEach(function (a) { a.cancel(); });
+          p.querySelectorAll('.seccion').forEach(function (x) { x.getAnimations().forEach(function (a) { a.cancel(); }); x.style.visibility = 'hidden'; x.setAttribute('aria-hidden', 'true'); });
+          p.querySelectorAll('.boton-estrella').forEach(function (x) { x.style.visibility = ''; });
+          zoom.style.visibility = 'hidden'; origen = null;
+          ocupado = false;
+          return;
+        }
+        ocupado = true;
+        var m = medir(boton);
+        zoom.style.visibility = 'visible';
+        anima(sec, [{ opacity: 1 }, { opacity: 0 }], 300).then(function () {
+          sec.style.visibility = 'hidden'; sec.setAttribute('aria-hidden', 'true');
+          anima(menu, [{ transform: 'scale(5)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], 700, 'cubic-bezier(.6,0,.3,1)');
+          return anima(zoom, [{ transform: 'scale(' + m.s + ') rotate(40deg)' }, { transform: 'scale(1) rotate(0deg)' }], 750, 'cubic-bezier(.6,0,.3,1)');
+        }).then(function () {
+          boton.style.visibility = '';
+          zoom.style.visibility = 'hidden';
+          ocupado = false;
+          boton.focus({ preventScroll: true });
+        });
+      }
+
+      p.querySelectorAll('.boton-estrella').forEach(function (b) {
+        b.addEventListener('click', function () { entrar(b); });
+      });
+      p.querySelectorAll('.volver').forEach(function (b) {
+        b.addEventListener('click', function () { salir(false); });
+      });
+      p.querySelector('.cerrar').addEventListener('click', function () { cerrar(id); });
+      paneles[id] = {
+        el: p,
+        carrusel: function () { return abierta && !ocupado ? carr[abierta.getAttribute('data-sec')] || null : null; },
+        haySeccion: function () { return !!abierta; },
+        salir: salir
+      };
+    }
+
+    function abrir(id, origen) {
+      var p = paneles[id].el;
+      var r = origen.getBoundingClientRect();
+      p.style.setProperty('--x', (r.left + r.width / 2) + 'px');
+      p.style.setProperty('--y', (r.top + r.height / 2) + 'px');
+      p.classList.add('open');
+      p.setAttribute('aria-hidden', 'false');
+    }
+    function cerrar(id) {
+      var pn = paneles[id];
+      pn.el.classList.remove('open');
+      pn.el.setAttribute('aria-hidden', 'true');
+      setTimeout(function () { if (!pn.el.classList.contains('open')) pn.salir(true); }, 820);
+    }
+
+    crearPanel('pedro', 'Pedro', 'azul', { albumes: PEDRO, canciones: CANCIONES_PEDRO, pelis: PELIS_PEDRO });
+    crearPanel('danydiva', 'Danydiva', 'rojo', { albumes: DATOS, canciones: CANCIONES_DANY, pelis: PELIS_DANY });
+
+    document.querySelectorAll('[data-abrir]').forEach(function (a) {
+      a.addEventListener('click', function (e) {
+        e.preventDefault();
+        abrir(a.getAttribute('data-abrir'), a);
+      });
+    });
+
+
+    var navPedro = document.querySelector('[data-abrir="pedro"]');
+    var navDany = document.querySelector('[data-abrir="danydiva"]');
+    function distancia(el, x, y) {
+      var r = el.getBoundingClientRect();
+      return Math.hypot(r.left + r.width / 2 - x, r.top + r.height / 2 - y);
+    }
+    document.addEventListener('pointermove', function (e) {
+      var azul = distancia(navPedro, e.clientX, e.clientY) < distancia(navDany, e.clientX, e.clientY);
+      document.body.classList.toggle('cur-azul', azul);
+      document.body.classList.toggle('cur-rojo', !azul);
+    }, { passive: true });
+
+    document.addEventListener('keydown', function (e) {
+      for (var id in paneles) {
+        if (!paneles[id].el.classList.contains('open')) continue;
+        var pn = paneles[id];
+        var c = pn.carrusel();
+        if (e.key === 'ArrowRight' && c) c.ir(c.actual() + 1);
+        if (e.key === 'ArrowLeft' && c) c.ir(c.actual() - 1);
+        if (e.key === 'Escape') { if (pn.haySeccion()) pn.salir(false); else cerrar(id); }
+      }
+    });
+  }
+  </script>
+</body>
+</html>
